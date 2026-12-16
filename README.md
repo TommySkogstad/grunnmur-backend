@@ -560,10 +560,10 @@ services:
 
 ## Versjoner
 
-- Kotlin 2.4.21, Ktor 3.6.0 (Server + Client CIO), Exposed 1.6.0, JVM 25
-- kotlinx-serialization-json 1.12.0, Jakarta Mail 2.1.5, Flyway 11.19.1
+- Kotlin 2.4.21, Ktor 3.6.2 (Server + Client CIO), Exposed 1.6.1, JVM 25
+- kotlinx-serialization-json 1.13.0, Jakarta Mail 2.1.5, Flyway 11.19.1
 - kotlin-onetimepassword 2.4.1, SLF4J 2.0.20
-- Testcontainers 1.21.4, PostgreSQL JDBC 42.7.14 (integrasjonstester)
+- Testcontainers 1.21.4, PostgreSQL JDBC 42.7.15 (integrasjonstester)
 - Alle avhengigheter er `compileOnly` — apper bruker sine egne versjoner
 - Versjoner MA holdes i sync med appene (binaer inkompatibilitet)
 
