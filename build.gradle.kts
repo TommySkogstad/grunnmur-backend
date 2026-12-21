@@ -11,7 +11,7 @@ repositories {
     mavenCentral()
 }
 
-val ktorVersion = "3.6.2"
+val ktorVersion = "3.6.3"
 val exposedVersion = "1.6.2"
 
 dependencies {
