@@ -230,6 +230,9 @@ Ren Kotlin (ingen Ktor/Exposed). Returnerer `ValidationResult(isValid: Boolean, 
 
 - `validateEmail(email: String): ValidationResult` — RFC 5322 forenklet. Krever minst ett punkt i domenet (avviser single-label domener som `a@b`, `user@localhost`)
 - `isValidEmail(email: String): Boolean`
+- `requireValidEmail(value: String, fieldName = "E-post"): String` — som `validateEmail`, men kaster `BadRequestException`; returnerer trimmet adresse
+- `requireNonBlank(value: String?, fieldName: String): String` — kaster `BadRequestException` ved null/blank; returnerer trimmet verdi
+- `requireMaxLength(value: String, fieldName: String, maxLength: Int): String` — kaster `BadRequestException` over grensen; returnerer verdien uendret
 - `validatePhone(phone: String?, strict: Boolean = true): ValidationResult` — strict = norsk 8-sifret
 - `isValidPhone(phone: String): Boolean` — liberalt format
 - `validateUrl(url: String, maxLength: Int = 2048): ValidationResult` — blokkerer javascript:, data:, file: etc
@@ -246,7 +249,7 @@ Sanitering for GitHub Issues. Alle funksjoner er rene og traadsikre.
 - `sanitize(text: String, maxLength: Int): String` — kombinerer alle steg
 - `sanitizeMarkdown(text: String): String` — fjerner markdown-lenker/bilder, HTML-tags, script-blokker
 - `sanitizeMentions(text: String): String` — wrapper @mentions i backticks
-- `filterSecrets(text: String): String` — maskerer JWT, GitHub-tokens (ghp_/gho_/ghu_/ghs_/ghr_), sk_-tokens, lange hex
+- `filterSecrets(text: String): String` — maskerer JWT, GitHub-tokens (ghp_/gho_/ghu_/ghs_/ghr_), `sk-`-tokens, lange hex
 - `truncate(text: String, maxLength: Int): String`
 
 Konstanter: `MAX_DESCRIPTION_LENGTH = 2000`, `MAX_LOGS_LENGTH = 10000`, `MAX_TITLE_LENGTH = 256`
@@ -336,16 +339,16 @@ Config: `Config(uploadDir, baseUrl, repo = "", maxFileSize = 2MB, maxImagesPerIs
 
 ## Teknisk
 
-- **Kotlin**: 2.4.21
-- **Ktor**: 3.6.0 (compileOnly — Server + Client CIO)
-- **Exposed**: 1.5.0 (compileOnly)
-- **kotlinx-serialization-json**: 1.11.0 (compileOnly)
+- **Kotlin**: 2.5.0
+- **Ktor**: 3.6.3 (compileOnly — Server + Client CIO)
+- **Exposed**: 1.6.2 (compileOnly)
+- **kotlinx-serialization-json**: 1.13.0 (compileOnly)
 - **Jakarta Mail**: 2.1.5 (compileOnly)
 - **Flyway**: 11.19.1 (compileOnly — pinnet pga bug i 11.20.3/12.x)
 - **kotlin-onetimepassword**: 2.4.1 (compileOnly + testImplementation)
-- **SLF4J**: 2.0.18 (compileOnly)
+- **SLF4J**: 2.0.20 (compileOnly)
 - **JVM**: 25
-- **Tester**: JUnit 5.14.4
+- **Tester**: JUnit 5.14.5
 
 ## Integrasjon i apper
 
@@ -397,7 +400,7 @@ To-nivaa CI-pipeline (kun backend, ingen frontend):
 
 **Fullstendig testsuite** (`test-full.yml`) — kjores ved push til `main`, PR mot `main` (types: opened/synchronize/reopened/labeled), og manuelt (`workflow_dispatch`):
 - Alle JUnit 5-tester
-- Dependabot-PRer utloeser kun hurtigsjekk, ikke full suite
+- Gjelder ogsaa Dependabot-PRer
 - Kjoretid: ~2-3 minutter
 - `paths-ignore` hopper over testene for doc-only endringer (*.md, docs/**, scripts/**, docker-compose*, .env*, LICENSE, .gitignore)
 
@@ -455,7 +458,7 @@ Inntil da holdes versjonen fast. Dette er en bevisst avgjoerelse, ikke en glemt 
 
 ## Viktig
 
-- Ved Dependabot-oppgraderinger: oppgrader grunnmur FOERST, deretter alle 4 apper til samme versjoner
+- Ved Dependabot-oppgraderinger: oppgrader grunnmur FOERST, deretter alle tre appene til samme versjoner
 - Kotlin metadata 2.4 kan ikke leses av 2.1-kompilator (NoClassDefFoundError)
 - Exposed-versjoner maa vaere identiske mellom grunnmur og apper
 - **Kryssrepo-avhengigheter**: Grunnmur er et delt bibliotek. Naar ny funksjonalitet legges til, opprett GitHub issue paa grunnmur FOERST, deretter issues paa alle apper som skal bruke den nye modulen med `Blokkert av: TommySkogstad/grunnmur#nummer` i issue-bodyen. Issue-triage haandterer avhengighetsrekkefoeolgen automatisk — blokkerte issues venter til grunnmur-issuen er lukket.
