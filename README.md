@@ -220,7 +220,7 @@ val ok = TotpService.verifyTotp(encryptedSecret, encryptionKey, "123456", devMod
 |----------|----------|-------------|
 | `setupTotp` | `(encryptionKey, issuer, accountName): TotpSetupResult` | Starter TOTP-oppsett |
 | `confirmTotp` | `(encryptedSecret, encryptionKey, code): Boolean` | Bekrefter QR-kode-skanning |
-| `verifyTotp` | `(encryptedSecret, encryptionKey, code, devMode): Boolean` | Verifiserer TOTP-kode |
+| `verifyTotp` | `(encryptedSecret, encryptionKey, code, devMode = false, usedCodes: MutableSet<String>? = null): Boolean` | Verifiserer TOTP-kode. `usedCodes` gir replay-beskyttelse; uten det kan en kode brukes på nytt |
 | `generateBackupCodes` | `(count: Int = 10): List<String>` | Genererer backup-koder (XXXX-XXXX) |
 | `verifyBackupCode` | `(code, encryptedCodes, encryptionKey): Pair<Boolean, String?>` | Verifiserer backup-kode |
 | `encryptBackupCodes` | `(codes, encryptionKey): String` | Krypterer backup-koder for DB |
@@ -350,6 +350,9 @@ if (!result.isValid) println(result.errors)
 |----------|----------|-------------|
 | `validateEmail` | `(email: String): ValidationResult` | RFC 5322 forenklet |
 | `isValidEmail` | `(email: String): Boolean` | Forenklet boolean-variant |
+| `requireValidEmail` | `(value: String, fieldName: String = "E-post"): String` | Kaster BadRequestException ved ugyldig adresse, returnerer den trimmet |
+| `requireNonBlank` | `(value: String?, fieldName: String): String` | Kaster BadRequestException ved null/blank, returnerer trimmet verdi |
+| `requireMaxLength` | `(value: String, fieldName: String, maxLength: Int): String` | Kaster BadRequestException over grensen, returnerer verdien uendret |
 | `validatePhone` | `(phone: String?, strict: Boolean = true): ValidationResult` | Norsk (strict) eller internasjonalt |
 | `isValidPhone` | `(phone: String): Boolean` | Forenklet boolean-variant |
 | `validateUrl` | `(url: String, maxLength: Int = 2048): ValidationResult` | Med sikkerhetsjekk mot farlige protokoller |
@@ -560,7 +563,7 @@ services:
 
 ## Versjoner
 
-- Kotlin 2.4.21, Ktor 3.6.2 (Server + Client CIO), Exposed 1.6.1, JVM 25
+- Kotlin 2.5.0, Ktor 3.6.3 (Server + Client CIO), Exposed 1.6.2, JVM 25
 - kotlinx-serialization-json 1.13.0, Jakarta Mail 2.1.5, Flyway 11.19.1
 - kotlin-onetimepassword 2.4.1, SLF4J 2.0.20
 - Testcontainers 1.21.4, PostgreSQL JDBC 42.7.15 (integrasjonstester)
