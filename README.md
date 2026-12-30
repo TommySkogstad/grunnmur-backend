@@ -536,11 +536,16 @@ Grunnmur brukes via Gradle composite build (`includeBuild`), ikke mavenLocal.
 
 ### settings.gradle.kts (i appen)
 ```kotlin
-listOf("grunnmur/", "../../grunnmur/", "../grunnmur/").forEach { path ->
-    if (file(path).exists()) {
-        includeBuild(path)
-        return@forEach
-    }
+// Docker: /app/grunnmur-backend/, lokalt: ../../grunnmur-backend/, CI: ../grunnmur-backend/
+val grunnmurBackendDocker = file("grunnmur-backend")
+val grunnmurBackendLocal = file("../../grunnmur-backend")
+val grunnmurBackendCi = file("../grunnmur-backend")
+if (grunnmurBackendDocker.exists()) {
+    includeBuild("grunnmur-backend")
+} else if (grunnmurBackendLocal.exists()) {
+    includeBuild("../../grunnmur-backend")
+} else if (grunnmurBackendCi.exists()) {
+    includeBuild("../grunnmur-backend")
 }
 ```
 
@@ -551,7 +556,7 @@ services:
     build:
       context: ./backend
       additional_contexts:
-        grunnmur: ../grunnmur
+        grunnmur-backend: ../grunnmur-backend
 ```
 
 ## Bygg
