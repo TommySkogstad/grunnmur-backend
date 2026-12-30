@@ -359,18 +359,23 @@ Grunnmur brukes via Gradle composite build (`includeBuild`), IKKE mavenLocal.
 Appene refererer til grunnmur via `settings.gradle.kts`:
 ```kotlin
 // settings.gradle.kts (i appen)
-listOf("grunnmur/", "../../grunnmur/", "../grunnmur/").forEach { path ->
-    if (file(path).exists()) {
-        includeBuild(path)
-        return@forEach
-    }
+// Docker: /app/grunnmur-backend/, lokalt: ../../grunnmur-backend/, CI: ../grunnmur-backend/
+val grunnmurBackendDocker = file("grunnmur-backend")
+val grunnmurBackendLocal = file("../../grunnmur-backend")
+val grunnmurBackendCi = file("../grunnmur-backend")
+if (grunnmurBackendDocker.exists()) {
+    includeBuild("grunnmur-backend")
+} else if (grunnmurBackendLocal.exists()) {
+    includeBuild("../../grunnmur-backend")
+} else if (grunnmurBackendCi.exists()) {
+    includeBuild("../grunnmur-backend")
 }
 ```
 
 Fallback-stier:
-1. `grunnmur/` — Docker (COPY --from=grunnmur)
-2. `../../grunnmur/` — Lokal utvikling (sibling-dirs)
-3. `../grunnmur/` — CI (actions/checkout path)
+1. `grunnmur-backend/` — Docker (COPY --from=grunnmur-backend)
+2. `../../grunnmur-backend/` — Lokal utvikling (sibling-dirs)
+3. `../grunnmur-backend/` — CI (actions/checkout path)
 
 ### Docker
 
@@ -381,12 +386,12 @@ services:
     build:
       context: ./backend
       additional_contexts:
-        grunnmur: ../grunnmur
+        grunnmur-backend: ../grunnmur-backend
 ```
 
 Appenes `Dockerfile` kopierer grunnmur inn:
 ```dockerfile
-COPY --from=grunnmur . /app/grunnmur
+COPY --from=grunnmur-backend . ./grunnmur-backend/
 ```
 
 ### CI (GitHub Actions)
@@ -426,7 +431,7 @@ Apper sjekker ut grunnmur med `grunnmur-access` GitHub App (App ID `GRUNNMUR_APP
   with:
     repository: TommySkogstad/grunnmur-backend
     token: ${{ steps.app-token.outputs.token }}
-    path: grunnmur
+    path: grunnmur-backend
 ```
 
 ## Konvensjoner
